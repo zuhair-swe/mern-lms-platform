@@ -737,3 +737,36 @@ select:focus {
   }
 }
 
+
+/* Demo account buttons on the login page */
+.demo-accounts {
+  max-width: 500px;
+  margin: 18px auto;
+  padding: 18px;
+  text-align: center;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.demo-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.demo-buttons button {
+  padding: 9px 16px;
+  border: 1px solid var(--primary);
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--primary);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.demo-buttons button:hover {
+  background: var(--primary);
+  color: #ffffff;
+}

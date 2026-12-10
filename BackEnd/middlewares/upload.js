@@ -1,10 +1,15 @@
 const multer = require("multer");
 const path = require("path");
+const fs = require("fs");
+
+// Render starts with a fresh filesystem, so make sure this folder exists.
+const uploadFolder = path.join(__dirname, "..", "uploads");
+fs.mkdirSync(uploadFolder, { recursive: true });
 
 // Storage
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, "uploads/");
+    cb(null, uploadFolder);
   },
   filename: (req, file, cb) => {
     const uniqueName = Date.now() + "-" + Math.round(Math.random() * 1e9);

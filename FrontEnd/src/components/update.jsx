@@ -1,6 +1,7 @@
 import "../style.css";
 import React, { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router";
+import { useParams, useNavigate } from "react-router-dom";
+import API_URL from "../api";
 
 const UpdateStudent = () => {
   const { studentId } = useParams();
@@ -33,10 +34,10 @@ const UpdateStudent = () => {
     const fetchStudent = async () => {
       try {
         const res = await fetch(
-          `http://localhost:5000/api/teacher/students/${studentId}`,
+          `${API_URL}/api/teacher/students/${studentId}`,
           {
             headers: {
-              Authorization: localStorage.getItem("token"),
+              Authorization: `Bearer ${localStorage.getItem("token")}`,
             },
           }
         );
@@ -84,12 +85,12 @@ const UpdateStudent = () => {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/teacher/students/${studentId}`,
+        `${API_URL}/api/teacher/students/${studentId}`,
         {
           method: "PUT",
           headers: {
             "Content-Type": "application/json",
-            Authorization: localStorage.getItem("token"),
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
           },
           body: JSON.stringify({
             name: formData.name,

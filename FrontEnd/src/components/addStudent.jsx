@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate } from "react-router-dom";
 import "../style.css";
+import API_URL from "../api";
 
 function AddStudent() {
   const navigate = useNavigate();
@@ -39,7 +40,7 @@ function AddStudent() {
       return;
     }
 
-    const emailRegex = /^[a-zA-Z][a-zA-Z0-9._%+-]*@gmail\.com$/;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
     if (!emailRegex.test(student.email)) {
       setError("Email must be a valid Gmail address");
       return;
@@ -55,12 +56,12 @@ function AddStudent() {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/student/add",
+        `${API_URL}/api/student/add`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: localStorage.getItem("token")
+            Authorization: `Bearer ${localStorage.getItem("token")}`
           },
           body: JSON.stringify(student)
         }

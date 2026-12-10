@@ -1,17 +1,23 @@
 const express = require("express");
 const router = express.Router();
-const adminauth = require("../middlewares/adminauth")
+const adminauth = require("../middlewares/adminauth");
 const { login } = require("../controllers/loginController");
-const { createAdmin, getAllStudents, scheduleStudentDelete, cronDeleteStudents, approveTeacher } = require("../controllers/adminController");
+const {
+  createAdmin,
+  getAllStudents,
+  scheduleStudentDelete,
+  approveTeacher,
+} = require("../controllers/adminController");
 
-router.post("/create", createAdmin);
+// The first admin is created by BackEnd/seed.js.
+// After that, only a logged-in admin can create or approve accounts.
+router.post("/create", adminauth, createAdmin);
 router.post("/login", login);
-router.get("/students",adminauth, getAllStudents);
+router.get("/students", adminauth, getAllStudents);
 router.post("/students/schedule-delete", adminauth, scheduleStudentDelete);
-// Only cron should call this
-// This route exists only for manual testing or debugging
-router.delete("/students/cron-delete", cronDeleteStudents);
-router.post("/approve", approveTeacher) 
+router.post("/approve", adminauth, approveTeacher);
 
+// There is no cron-delete HTTP route. utils/delete.js runs inside
+// the server and deletes due students directly from MongoDB.
 
 module.exports = router;

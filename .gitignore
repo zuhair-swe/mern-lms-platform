@@ -35,4 +35,5 @@ Thumbs.db
 coverage/
 
 # Optional: uploads (if users upload files locally)
-uploads/
+BackEnd/uploads/*
+!BackEnd/uploads/.gitkeep

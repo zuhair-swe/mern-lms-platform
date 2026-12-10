@@ -7,6 +7,6 @@ const { signup, getStudentById, updateStudent } = require("../controllers/teache
 router.post("/signup", signup);
 router.post("/login", login);
 router.get("/students/:studentId", auth, getStudentById);
-router.put("/students/:studentId",auth, updateStudent),
+router.put("/students/:studentId",auth, updateStudent);
 
 module.exports = router;

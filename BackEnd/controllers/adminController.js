@@ -1,12 +1,15 @@
 const Teacher = require("../models/teacherSchema");
 const Student = require("../models/studentSchema")
 const bcrypt = require("bcrypt");
-const jwt = require("jsonwebtoken");
 const sendEmail = require("../utils/sendMail");
 
 exports.createAdmin = async (req, res) => {
   try {
     const { name, email, password } = req.body;
+
+    if (!name || !email || !password) {
+      return res.status(400).json({ message: "All fields are required" });
+    }
 
     // Check if email exists
     const existing = await Teacher.findOne({ email });
@@ -16,14 +19,14 @@ exports.createAdmin = async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, 10);
 
     // Create admin
-    const admin = Teacher.create({
+    await Teacher.create({
       name,
       email,
       password: hashedPassword,
-      role: "Admin"
+      role: "Admin",
+      approve: true
     });
 
-    await admin.save();
     res.status(201).json({ message: "Admin created successfully" });
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -47,6 +50,7 @@ exports.getAllStudents = async (req, res) => {
     };
 
     const students = await Student.find(query)
+      .select("-password")
       .populate("teacher", "name email")
       .skip(skip)
       .limit(limit)
@@ -74,8 +78,13 @@ exports.scheduleStudentDelete = async (req, res) => {
     }
 
 
+    const delay = Number(delayMs);
+    if (!delay || delay <= 0) {
+      return res.status(400).json({ message: "Please set a valid delay time" });
+    }
+
     const now = new Date();
-    const deleteAfter = new Date(Date.now() + delayMs);
+    const deleteAfter = new Date(Date.now() + delay);
 
     await Student.updateMany(
       { _id: { $in: studentIds } },
@@ -86,32 +95,20 @@ exports.scheduleStudentDelete = async (req, res) => {
       }
     );
 
+    const totalSeconds = Math.round(delay / 1000);
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+
     res.json({
-      message: "Delete scheduled. Students will be deleted after 2 minutes.",
+      message: `Delete scheduled in ${hours} hours ${minutes} minutes ${seconds} seconds. The hourly cron job will remove the students after that time.`,
+      deleteAfter,
     });
   } catch (err) {
     res.status(500).json({ message: "Failed to schedule delete" });
   }
 };
 
-// Cron jobs run inside the server, not through HTTP.
-exports.cronDeleteStudents = async (req, res) => {
-  try {
-    const { studentIds } = req.body;
-
-    const result = await Student.deleteMany({
-      _id: { $in: studentIds },
-      pendingDelete: true,
-    });
-
-    res.json({
-      message: "Students deleted by cron",
-      deletedCount: result.deletedCount,
-    });
-  } catch (err) {
-    res.status(500).json({ message: "Cron delete failed" });
-  }
-};
 exports.approveTeacher = async (req, res) => {
   const { email } = req.body;
 
@@ -131,21 +128,31 @@ exports.approveTeacher = async (req, res) => {
       { $set: { approve: true } } //  update
     );
 
-    await sendEmail(
-      email,
-      "Welcome to LMS Portal",
-      `Hello ${teacher.name},
+    let emailSent = true;
+    try {
+      await sendEmail(
+        email,
+        "Welcome to LMS Portal",
+        `Hello ${teacher.name},
 
-You have been successfully Approved as a Teacher.
+  You have been successfully Approved as a Teacher.
 
-LOGIN with given email.
-Email: ${email},
+  LOGIN with given email.
+  Email: ${email},
 
-Regards,
-Learning Management System 
-    (ZUHAIR HUSSAIN)`
-    );
-    return res.status(200).json({ message: "Teacher approved successfully" });
+  Regards,
+  Learning Management System 
+      (ZUHAIR HUSSAIN)`
+      );
+    } catch (emailError) {
+      emailSent = false;
+      console.error("Approval email could not be sent:", emailError.message);
+    }
+    return res.status(200).json({
+      message: emailSent
+        ? "Teacher approved successfully"
+        : "Teacher approved successfully. Email could not be sent - check EMAIL_USER / EMAIL_PASS",
+    });
 
   } catch (error) {
     console.error(error);

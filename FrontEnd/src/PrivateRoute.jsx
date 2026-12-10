@@ -1,25 +1,21 @@
-import { Navigate, Outlet } from "react-router";
+import { Navigate, Outlet } from "react-router-dom";
 
-function PrivateRoute() {
-  const teacherToken = localStorage.getItem("token");
-  const studentToken = localStorage.getItem("studentToken");
-  const adminToken = localStorage.getItem("adminToken")
+// Each role has its own token name in localStorage.
+// A student token cannot open teacher or admin pages.
+function PrivateRoute({ role }) {
+  const tokenNames = {
+    Teacher: "token",
+    Student: "studentToken",
+    Admin: "adminToken",
+  };
 
-  // If teacher token exists, allow access
-  if (teacherToken) {
-    return <Outlet />;
+  const token = localStorage.getItem(tokenNames[role]);
+
+  if (!token) {
+    return <Navigate to="/login" replace />;
   }
 
-  // If student token exists, allow access
-  if (studentToken) {
-    return <Outlet />;
-  }
-if (adminToken) {
-    return <Outlet />;
-  }
-  // If no token, redirect to the appropriate login
-  // Here we can default to home or login page
-  return <Navigate to="/" />;
+  return <Outlet />;
 }
 
 export default PrivateRoute;

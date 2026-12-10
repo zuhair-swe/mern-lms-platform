@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import "../style.css";
 import { useNavigate } from "react-router-dom";
+import API_URL from "../api";
 // import "./addStudent"
 function StudentList() {
   const [students, setStudents] = useState([]);
@@ -18,10 +19,10 @@ function StudentList() {
     const fetchStudents = async () => {
       try {
         const res = await fetch(
-          `http://localhost:5000/api/student/my?page=${currentPage}&limit=${studentsPerPage}&search=${search}`,
+          `${API_URL}/api/student/my?page=${currentPage}&limit=${studentsPerPage}&search=${search}`,
           {
             headers: {
-              Authorization: localStorage.getItem("token"),
+              Authorization: `Bearer ${localStorage.getItem("token")}`,
             },
           }
         );

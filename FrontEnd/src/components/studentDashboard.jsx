@@ -1,6 +1,7 @@
-import { useNavigate } from "react-router";
+import { useNavigate } from "react-router-dom";
 import { useEffect, useState, useRef } from "react";
 import "../style.css";
+import API_URL from "../api";
 
 function StudentDashboard() {
   const navigate = useNavigate();
@@ -17,10 +18,10 @@ function StudentDashboard() {
     const fetchStudent = async () => {
       try {
         const response = await fetch(
-          "http://localhost:5000/api/student/profile",
+          `${API_URL}/api/student/profile`,
           {
             headers: {
-              Authorization: localStorage.getItem("studentToken"),
+              Authorization: `Bearer ${localStorage.getItem("studentToken")}`,
             },
           }
         );
@@ -52,11 +53,11 @@ function StudentDashboard() {
 
     try {
       const res = await fetch(
-        "http://localhost:5000/api/student/upload-image",
+        `${API_URL}/api/student/upload-image`,
         {
           method: "POST",
           headers: {
-            Authorization: localStorage.getItem("studentToken"),
+            Authorization: `Bearer ${localStorage.getItem("studentToken")}`,
           },
           body: formData,
         }
@@ -98,7 +99,7 @@ function StudentDashboard() {
                   previewUrl
                     ? previewUrl
                     : student.image
-                    ? `http://localhost:5000/uploads/${student.image}`
+                    ? `${API_URL}/uploads/${student.image}`
                     : "/avatar.png"
                 }
                 alt={student.name}

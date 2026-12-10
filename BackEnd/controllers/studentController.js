@@ -1,6 +1,5 @@
 
 const bcrypt = require("bcrypt");
-const jwt = require("jsonwebtoken");
 const Student = require("../models/studentSchema");
 const sendEmail = require("../utils/sendMail");
 const crypto = require("crypto")
@@ -45,26 +44,37 @@ exports.addStudent = async (req, res) => {
       teacher: req.teacherId
     });
 
-    await sendEmail(
-      email,
-      "Welcome to Student Portal",
-      `Hello ${name},
+    let emailSent = true;
+    try {
+      await sendEmail(
+        email,
+        "Welcome to Student Portal",
+        `Hello ${name},
 
-You have been successfully added as a student.
+  You have been successfully added as a student.
 
-Class: ${className},
-LOGIN with given email and password.
-Email: ${email},
-Password: ${password}
+  Class: ${className},
+  LOGIN with given email and password.
+  Email: ${email},
+  Password: ${password}
 
-Regards,
-Teacher Management System 
-    (ZUHAIR HUSSAIN)`
-    );
+  Regards,
+  Teacher Management System 
+      (ZUHAIR HUSSAIN)`
+      );
+    } catch (emailError) {
+      emailSent = false;
+      console.error("Student welcome email could not be sent:", emailError.message);
+    }
+
+    const safeStudent = student.toObject();
+    delete safeStudent.password;
 
     res.status(201).json({
-      message: "Student added and email sent",
-      student
+      message: emailSent
+        ? "Student added and email sent"
+        : "Student added. Email could not be sent - check EMAIL_USER / EMAIL_PASS",
+      student: safeStudent
     });
 
   } catch (error) {
@@ -90,7 +100,10 @@ exports.getMyStudents = async (req, res) => {
       ],
     };
 
-    const students = await Student.find(query).populate("teacher","name")
+    const students = await Student.find(query)
+      .select("-password")
+      .populate("teacher", "name")
+      .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit);
 
@@ -110,8 +123,15 @@ exports.getMyStudents = async (req, res) => {
 
 exports.studentProfile = async (req, res) => {
   try {
-    const students = await Student.findById(req.studentId).populate("teacher","name");
-    res.json(students);
+    const student = await Student.findById(req.studentId)
+      .select("-password")
+      .populate("teacher", "name");
+
+    if (!student) {
+      return res.status(404).json({ message: "Student not found" });
+    }
+
+    res.json(student);
   } catch (err) {
     res.status(500).json({ message: "Failed to fetch students" });
   }

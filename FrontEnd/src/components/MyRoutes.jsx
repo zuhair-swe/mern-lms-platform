@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router";
+import { Routes, Route } from "react-router-dom";
 import { lazy, Suspense } from "react";
 
 // normal imports (small / critical pages)
@@ -29,15 +29,33 @@ const MyRoutes = () => {
           <Route path="/login" element={<Login />} />
         </Route>
 
-        {/* Protected routes */}
-        <Route element={<PrivateRoute />}>
+        {/* Teacher routes */}
+        <Route element={<PrivateRoute role="Teacher" />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/add-student" element={<AddStudent />} />
           <Route path="/students" element={<StudentList />} />
-          <Route path="/student-dashboard" element={<StudentDashboard />} />
-          <Route path="/admin-dashboard" element={<AdminDashboard />} />
-          <Route path="/update/:studentId" element={<UpdateStudent/>}/>
+          <Route path="/update/:studentId" element={<UpdateStudent />} />
         </Route>
+
+        {/* Student routes */}
+        <Route element={<PrivateRoute role="Student" />}>
+          <Route path="/student-dashboard" element={<StudentDashboard />} />
+        </Route>
+
+        {/* Admin routes */}
+        <Route element={<PrivateRoute role="Admin" />}>
+          <Route path="/admin-dashboard" element={<AdminDashboard />} />
+        </Route>
+
+        <Route
+          path="*"
+          element={
+            <div className="form-container">
+              <h2>Page not found</h2>
+              <p><a href="/">Go home</a></p>
+            </div>
+          }
+        />
 
       </Routes>
     </Suspense>

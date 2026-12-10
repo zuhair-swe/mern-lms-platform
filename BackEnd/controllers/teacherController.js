@@ -1,7 +1,6 @@
 const Teacher = require("../models/teacherSchema");
 const Student = require("../models/studentSchema")
 const bcrypt = require("bcrypt");
-const jwt = require("jsonwebtoken");
 
 // Signup
 exports.signup = async (req, res) => {
@@ -21,12 +20,11 @@ exports.signup = async (req, res) => {
     // }
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    const teacher = await Teacher.create({
+    await Teacher.create({
       name,
       email,
       password: hashedPassword
     });
-     await teacher.save();
     res.status(201).json({ message: "Signup successful" });
     
   } catch (err) {
@@ -36,10 +34,14 @@ exports.signup = async (req, res) => {
 
 exports.getStudentById = async (req, res) => {
   try {
-    const student = await Student.findById(req.params.studentId);
+    const student = await Student.findById(req.params.studentId).select("-password");
 
     if (!student) {
       return res.status(404).json({ message: "Student not found" });
+    }
+
+    if (student.teacher.toString() !== req.teacherId) {
+      return res.status(403).json({ message: "Not authorized to view this student" });
     }
 
     res.json(student);
@@ -83,7 +85,13 @@ exports.updateStudent = async (req, res) => {
     student.class = className;
     await student.save();
 
-    res.status(200).json({ message: "Student updated successfully", student });
+    const safeStudent = student.toObject();
+    delete safeStudent.password;
+
+    res.status(200).json({
+      message: "Student updated successfully",
+      student: safeStudent,
+    });
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Server error" });

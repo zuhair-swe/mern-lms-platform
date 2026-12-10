@@ -1,6 +1,7 @@
 import "../style.css";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import API_URL from "../api";
 
 function AdminDashboard() {
   const [students, setStudents] = useState([]);
@@ -36,7 +37,7 @@ function AdminDashboard() {
         const token = localStorage.getItem("adminToken");
 
         const res = await fetch(
-          `http://localhost:5000/api/admin/students?page=${currentPage}&limit=${studentsPerPage}&search=${search}`,
+          `${API_URL}/api/admin/students?page=${currentPage}&limit=${studentsPerPage}&search=${search}`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -119,7 +120,7 @@ if (hours > 720) {
     const token = localStorage.getItem("adminToken");
 
     const res = await fetch(
-      "http://localhost:5000/api/admin/students/schedule-delete",
+      `${API_URL}/api/admin/students/schedule-delete`,
       {
         method: "POST",
         headers: {

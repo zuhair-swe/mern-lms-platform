@@ -1,6 +1,7 @@
-import { useNavigate } from "react-router";
+import { useNavigate } from "react-router-dom";
 import "../style.css";
 import { useState } from "react";
+import API_URL from "../api";
 
 function Signup() {
   const navigate = useNavigate();
@@ -42,7 +43,7 @@ function Signup() {
       return;
     }
 
-    const emailRegex = /^[a-zA-Z][a-zA-Z0-9._%+-]*@gmail\.com$/;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
     if (!emailRegex.test(teacher.email)) {
       setError("Email must be a valid Gmail address");
       return;
@@ -61,7 +62,7 @@ function Signup() {
     // ===== API CALL =====
     try {
       const response = await fetch(
-        "http://localhost:5000/api/teacher/signup",
+        `${API_URL}/api/teacher/signup`,
         {
           method: "POST",
           headers: {

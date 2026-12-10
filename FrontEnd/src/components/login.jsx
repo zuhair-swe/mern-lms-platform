@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate } from "react-router-dom";
 import "../style.css";
+import API_URL from "../api";
 
 function Login() {
   const navigate = useNavigate();
@@ -35,7 +36,7 @@ function Login() {
     setError("");
 
     try {
-      const response = await fetch(`http://localhost:5000/api/${role.toLowerCase()}/login`, {
+      const response = await fetch(`${API_URL}/api/${role.toLowerCase()}/login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -46,6 +47,13 @@ function Login() {
       const result = await response.json();
 
       if (response.ok) {
+        // Keep only the new role's session in this browser.
+        localStorage.removeItem("token");
+        localStorage.removeItem("studentToken");
+        localStorage.removeItem("studentData");
+        localStorage.removeItem("adminToken");
+        localStorage.removeItem("adminRole");
+
         if (role === "Teacher") {
           localStorage.setItem("token", result.token);
           navigate("/dashboard");
@@ -69,6 +77,21 @@ function Login() {
     } catch (err) {
       setError("Server error. Please try again later.");
     }
+  };
+
+  const demoAccounts = [
+    { role: "Admin", email: "admin@demo.com" },
+    { role: "Teacher", email: "teacher@demo.com" },
+    { role: "Student", email: "student@demo.com" },
+  ];
+
+  const fillDemoAccount = (account) => {
+    setFormData({
+      email: account.email,
+      password: "Demo1234!",
+      role: account.role,
+    });
+    setError("");
   };
 
   return (
@@ -120,6 +143,22 @@ function Login() {
           Login
         </button>
       </form>
+
+      <div className="demo-accounts">
+        <h3>Try the demo</h3>
+        <p>Choose a role to fill its demo email and password.</p>
+        <div className="demo-buttons">
+          {demoAccounts.map((account) => (
+            <button
+              key={account.role}
+              type="button"
+              onClick={() => fillDemoAccount(account)}
+            >
+              {account.role}
+            </button>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

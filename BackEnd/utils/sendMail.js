@@ -9,6 +9,10 @@ const transporter = nodemailer.createTransport({
 });
 
 const sendEmail = async (to, subject, text) => {
+  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+    throw new Error("EMAIL_USER or EMAIL_PASS is missing");
+  }
+
   await transporter.sendMail({
     from: process.env.EMAIL_USER,
     to,

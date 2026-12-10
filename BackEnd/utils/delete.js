@@ -2,7 +2,8 @@
 const cron = require("node-cron");
 const Student = require("../models/studentSchema");
 
-cron.schedule("* * * * * *", async () => {
+// Run once every hour, at minute 0.
+cron.schedule("0 * * * *", async () => {
   try {
     const now = new Date();
 
